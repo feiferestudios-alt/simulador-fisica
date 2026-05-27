@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThermoSim: Simulador Visual de Dilatación Térmica</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>ThermoSim</h1>
+    <p style="text-align: center; color: #666; margin-top: 0;">Simulador Visual de Dilatación Térmica</p>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'inicio')"><span class="icon">&#127968;</span>Inicio</button>
+        <button class="tab-btn" onclick="openTab(event, 'lineal')"><span class="icon">&#8614;</span>Lineal</button>
+        <button class="tab-btn" onclick="openTab(event, 'superficial')"><span class="icon">&#128196;</span>Superficial</button>
+        <button class="tab-btn" onclick="openTab(event, 'volumetrica')"><span class="icon">&#128230;</span>Volumétrica</button>
+    </div>
+
+    <div id="inicio" class="tab-content active">
+        <h2>¿Qué es la Dilatación Térmica?</h2>
+        <p>Es el aumento de dimensiones que experimentan los cuerpos cuando se eleva su temperatura. A nivel microscópico, el calor aumenta la energía cinética de las moléculas, haciendo que se agiten con mayor velocidad e incrementando la distancia promedio entre ellas, lo que da lugar a la expansión de todo el cuerpo.</p>
+        
+        <h3>¿Cuál es la diferencia entre ellas?</h3>
+        <p>Aunque en la realidad todos los objetos tridimensionales se expanden hacia todas direcciones, la diferencia radica en <strong>qué dimensión del objeto es la más afectada</strong> según su forma geométrica:</p>
+        <ul>
+            <li><span class="destacado">Dilatación Lineal (1 Dimensión):</span> Se analiza en objetos donde el largo es mucho mayor que su grosor. <strong>Ejemplos:</strong> Cables de luz, rieles de tren o varillas de metal. El cálculo se centra en cuánto crece su <strong>longitud</strong>.</li>
+            <li><span class="destacado">Dilatación Superficial (2 Dimensiones):</span> Aplica a objetos planos donde el largo y el ancho son importantes, pero el grosor es mínimo. <strong>Ejemplos:</strong> Láminas metálicas para techos o ventanales de vidrio. El cálculo determina cuánto aumenta su <strong>área</strong> total.</li>
+            <li><span class="destacado">Dilatación Volumétrica (3 Dimensiones):</span> Se utiliza para objetos tridimensionales donde el largo, ancho y profundidad son proporcionales (o fluidos que ocupan un recipiente). <strong>Ejemplos:</strong> Componentes de hardware, recipientes de gas o cubos de acero. El cálculo mide el incremento de todo su <strong>volumen</strong>.</li>
+        </ul>
+
+        <h3>¿Para qué sirve calcular esto en el mundo real?</h3>
+        <p>Es indispensable en la ingeniería civil, de software y arquitectura. Si no se calculan estos cambios y no se dejan márgenes de tolerancia (como las juntas de dilatación en los puentes), la expansión producida por el calor extremo puede romper vidrios, doblar vías de tren o dañar circuitos integrados comprimidos.</p>
+    </div>
+
+    <div id="lineal" class="tab-content">
+        <div class="simulation-grid">
+            <div class="calculator-panel">
+                <div class="form-group">
+                    <label for="mat-lineal">Material (Coeficiente α):</label>
+                    <select id="mat-lineal">
+                        <option value="0.000012">Acero (1.2 x 10^-5)</option>
+                        <option value="0.000024">Aluminio (2.4 x 10^-5)</option>
+                        <option value="0.000017">Cobre (1.7 x 10^-5)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="L0">Longitud Inicial (L₀ en metros):</label>
+                    <input type="number" id="L0" placeholder="Ej. 10" value="10">
+                </div>
+                <div class="form-group">
+                    <label for="Ti-lineal">Temperatura Inicial (Tᵢ en °C):</label>
+                    <input type="number" id="Ti-lineal" placeholder="Ej. 20" value="20">
+                </div>
+                <div class="form-group">
+                    <label for="Tf-lineal">Temperatura Final (Tf en °C):</label>
+                    <input type="number" id="Tf-lineal" placeholder="Ej. 80" value="80">
+                </div>
+                <button class="calc-btn" onclick="calcularLineal()">Calcular y Visualizar</button>
+                <div id="res-lineal" class="result" style="display:none;"></div>
+            </div>
+            <div class="visual-panel">
+                <h3>Visualización (ΔL)</h3>
+                <canvas id="canvas-lineal" width="350" height="150"></canvas>
+                <p style="font-size:12px; color:#666; text-align:center;">La dilatación real es muy pequeña; la animación está <span class="destacado">exagerada</span> para ser visible.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="superficial" class="tab-content">
+        <div class="simulation-grid">
+            <div class="calculator-panel">
+                <div class="form-group">
+                    <label for="mat-superficial">Material (Coeficiente β = 2α):</label>
+                    <select id="mat-superficial">
+                        <option value="0.000024">Acero (2.4 x 10^-5)</option>
+                        <option value="0.000048">Aluminio (4.8 x 10^-5)</option>
+                        <option value="0.000034">Cobre (3.4 x 10^-5)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="A0">Área Inicial (A₀ en m²):</label>
+                    <input type="number" id="A0" placeholder="Ej. 5" value="5">
+                </div>
+                <div class="form-group">
+                    <label for="Ti-superficial">Temperatura Inicial (Tᵢ en °C):</label>
+                    <input type="number" id="Ti-superficial" placeholder="Ej. 20" value="20">
+                </div>
+                <div class="form-group">
+                    <label for="Tf-superficial">Temperatura Final (Tf en °C):</label>
+                    <input type="number" id="Tf-superficial" placeholder="Ej. 80" value="80">
+                </div>
+                <button class="calc-btn" onclick="calcularSuperficial()">Calcular y Visualizar</button>
+                <div id="res-superficial" class="result" style="display:none;"></div>
+            </div>
+            <div class="visual-panel">
+                <h3>Visualización (ΔA)</h3>
+                <canvas id="canvas-superficial" width="300" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div id="volumetrica" class="tab-content">
+        <div class="simulation-grid">
+            <div class="calculator-panel">
+                 <div class="form-group">
+                    <label for="mat-volumetrica">Material (Coeficiente γ = 3α):</label>
+                    <select id="mat-volumetrica">
+                        <option value="0.000036">Acero (3.6 x 10^-5)</option>
+                        <option value="0.000072">Aluminio (7.2 x 10^-5)</option>
+                        <option value="0.000051">Cobre (5.1 x 10^-5)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="V0">Volumen Inicial (V₀ en m³):</label>
+                    <input type="number" id="V0" placeholder="Ej. 2" value="2">
+                </div>
+                <div class="form-group">
+                    <label for="Ti-vol">Temperatura Inicial (Tᵢ en °C):</label>
+                    <input type="number" id="Ti-vol" placeholder="Ej. 20" value="20">
+                </div>
+                <div class="form-group">
+                    <label for="Tf-vol">Temperatura Final (Tf en °C):</label>
+                    <input type="number" id="Tf-vol" placeholder="Ej. 80" value="80">
+                </div>
+                <button class="calc-btn" onclick="calcularVolumetrica()">Calcular y Visualizar</button>
+                <div id="res-volumetrica" class="result" style="display:none;"></div>
+            </div>
+            <div class="visual-panel">
+                <h3>Visualización (ΔV)</h3>
+                <canvas id="canvas-volumetrica" width="300" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="js/app.js"></script>
+
+</body>
+</html>
